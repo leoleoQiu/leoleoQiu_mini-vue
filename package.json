@@ -1,0 +1,25 @@
+{
+  "name": "mini-vue",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev": "node scripts/dev.js shared -f esm",
+    "dev:runtime": "node scripts/dev.js runtime-dom -f esm",
+    "dev:vue-demo": "cd packages/vue-demo && pnpm dev",
+    "dev:shared": "node packages/shared/src/index.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "packageManager": "pnpm@10.7.1",
+  "devDependencies": {
+    "minimist": "^1.2.8",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "@mini-vue/common": "workspace:*",
+    "esbuild": "^0.27.2",
+    "vue": "^3.5.24"
+  }
+}

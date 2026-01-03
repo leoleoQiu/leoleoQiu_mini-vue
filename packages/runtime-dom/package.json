@@ -1,0 +1,19 @@
+{
+  "name": "@mini-vue/runtime-dom",
+  "version": "1.0.0",
+  "description": "",
+  "type": "module",
+  "main": "dist/runtime-dom.esm.js",
+  "module": "dist/runtime-dom.esm.js",
+  "buildOptions": {
+    "name": "MiniVueShared",
+    "formats": [
+      "esm",
+      "cjs",
+      "global"
+    ]
+  },
+  "dependencies": {
+    "@mini-vue/common": "workspace:^"
+  }
+}
