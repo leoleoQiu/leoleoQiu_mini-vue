@@ -18,8 +18,7 @@
     "typescript": "^5.9.3"
   },
   "dependencies": {
-    "@mini-vue/common": "workspace:*",
     "esbuild": "^0.27.2",
-    "vue": "^3.5.24"
+    "vue": "^3.5.26"
   }
 }

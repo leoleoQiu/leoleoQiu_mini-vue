@@ -1,0 +1,16 @@
+{
+  "name": "@mini-vue/shared",
+  "version": "1.0.0",
+  "description": "",
+  "type": "module",
+  "main": "dist/shared.esm.js",
+  "module": "dist/shared.esm.js",
+  "buildOptions": {
+    "name": "MiniVueShared",
+    "formats": [
+      "esm",
+      "cjs",
+      "global"
+    ]
+  }
+}

@@ -9,7 +9,7 @@ export const nodeOps = {
   createElement(type){
     return document.createElement(type)
   },
-  createTest:(text) => document.createTextNode(text),
+  createText:(text) => document.createTextNode(text),
   setText:(node,test) => {
     node.nodeValue = test
   },
