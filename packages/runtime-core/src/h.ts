@@ -1,6 +1,9 @@
 import { ShapeFlags } from '@mini-vue/shared'
 export function h(type,props?,children?){
   let l = arguments.length
+  if(type === null){
+    return null;
+  }
   if(l === 2){
     // 2个参数时
     // 第二个参数 为数组 则是children
@@ -27,6 +30,10 @@ export function h(type,props?,children?){
 
 function isVNode(value){
   return !!(value && value.__v_isVNode)
+}
+
+export function isSameVnode(n1,n2){
+  return n1.type === n2.type && n1.key === n2.key
 }
 
 function createVNode(type,props?,children?){
