@@ -25,7 +25,7 @@ export const createRenderer = (options) => {
     }
   }
   // mountedElement 挂载元素
-  const mountedElement = (vnode,container) => {
+  const mountedElement = (vnode,container,anchor) => {
     const { children, type, props,shapeFlag } = vnode
     let el = hostCreateElement(type)
     vnode.el = el
@@ -40,13 +40,13 @@ export const createRenderer = (options) => {
     }else if(shapeFlag & ShapeFlags.ARRAY_CHILDREN){
       mountedChildren(children,el)
     }
-    hostInsert(el,container)
+    hostInsert(el,container,anchor)
   }
 
   // processElement 更新元素逻辑
-  function processElement(n1,n2,container){
+  function processElement(n1,n2,container,anchor){
     if(n1 === null){
-      mountedElement(n2,container)
+      mountedElement(n2,container,anchor)
     } else{
       // n1,n2 isSameVnode 则走更新逻辑
       patchElement(n1,n2)
@@ -91,8 +91,6 @@ export const createRenderer = (options) => {
 
   // diff 算法核心
   function patchKeyChildren(c1,c2,el){
-    // [a,b,c]
-    // [a,b,d,e]
     let i = 0
     let e1 = c1.length - 1
     let e2 = c2.length -1
@@ -101,7 +99,10 @@ export const createRenderer = (options) => {
       let n1 = c1[i]
       let n2 = c2[i]
       if(isSameVnode(n1,n2)){
-        patch(n1,n2,el)
+        if(typeof n1 === 'object' && typeof n2 === 'object')
+          {
+          patch(n1,n2,el)
+          }
       } else{
         break;
       }
@@ -111,7 +112,10 @@ export const createRenderer = (options) => {
       let n1 = c1[e1]
       let n2 = c2[e2]
       if(isSameVnode(n1,n2)){
-        patch(n1,n2,el)
+        if(typeof n1 === 'object' && typeof n2 === 'object')
+          {
+            patch(n1,n2,el)
+          }
       } else {
         break
       }
@@ -119,6 +123,78 @@ export const createRenderer = (options) => {
       e2--
     }
     console.log(i,e1,e2)
+    // 情况1：新的比老的多 创建新节点
+    // [a,b]
+    // [a,b,c] i=2 e1=1 e2=2  i> e1 && i<= e2
+
+    // [a,b]
+    // [c,a,b] i=0 e1=-1 e2=0  i> e1 && i<= e2
+    if(i > e1){
+      if(i <= e2){
+        const nextPos = e2 + 1
+        const anchor = nextPos < c2.length ? c2[nextPos].el : null
+        while(i <= e2){
+          patch(null,c2[i],el,anchor)
+          i++
+        }
+      }
+    }
+    // 情况2：老的比新的多 删除老节点
+    // [a,b,c]
+    // [a,b] i=2 e1=2 e2=1  i<= e1 && i> e2
+    
+    // [c,a,b]
+    // [a,b] i=0 e1=0 e2=-1  i <= e1 && i>e2
+    else if(i > e2){
+      if(i <= e1){
+        while(i <= e1){
+          unmounted(c1[i])
+          i++
+        }
+      }
+    }
+    else{
+      // 确认不变节点 变的区域进行改变
+      // a b c d g e
+      // a b f d c t e
+      const s1 = i // 老的起始索引
+      const s2 = i // 新的起始索引
+      let map = new Map() // 存储新的节点和索引的映射关系
+      for(let i = s2; i <= e2; i++){
+        const Vnode = c2[i]
+        map.set(Vnode.key, i)
+      }
+      // 遍历老节点 更新节点
+      for(let i = s1; i <= e1; i++){
+        const Vnode = c1[i]
+        const newIndex = map.get(Vnode.key)
+        if(newIndex === undefined){
+          unmounted(Vnode)
+        } else {
+          if(typeof Vnode === 'object' && typeof c2[newIndex] === 'object'){
+            patch(Vnode,c2[newIndex],el)
+          }
+        }
+      }
+      // 调整位置 插入新的节点
+      // 倒序遍历 因为 insertBefore 会把当前节点插入到锚点前面
+      let tobePatched = e2 - s2 + 1
+      for(let i = tobePatched -1; i >=0; i--){
+        const newIndex = s2 + i
+        let anchor = newIndex + 1 < c2.length ? c2[newIndex + 1].el : null
+        const Vnode = c2[newIndex]
+        // 新创建的节点 还没有插入 没有el
+        if(Vnode.el === null){
+          patch(null,Vnode,el,anchor)
+        }else{
+          hostInsert(Vnode.el,el,anchor)
+        }
+      }
+    }
+
+    
+
+
   }
   function patchChildren(n1,n2,el){
     const c1 = n1.children;
@@ -161,11 +237,10 @@ export const createRenderer = (options) => {
     }
   }
   // 主要渲染函数
-  const patch = (n1,n2,container) => {
-    if( typeof n1 === 'string' && typeof n2 === 'string'){
-      console.log(n1,n2)
-      return
-    }
+  const patch = (n1,n2,container,anchor = null) => {
+    // if( typeof n1 === 'string' && typeof n2 === 'string'){
+    //   return
+    // }
     if(n1 === n2){
       return
     }
@@ -175,7 +250,7 @@ export const createRenderer = (options) => {
       // 可以走到后面的逻辑
       n1 = null
     }
-    processElement(n1,n2,container)
+    processElement(n1,n2,container,anchor)
   }
 
 
