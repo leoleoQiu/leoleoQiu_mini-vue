@@ -1,5 +1,6 @@
 import { ShapeFlags } from '@mini-vue/shared'
 import { isSameVnode } from './h'
+import getSequence from './seq'
 export const createRenderer = (options) => {
   const {
     insert: hostInsert,
@@ -160,6 +161,7 @@ export const createRenderer = (options) => {
       const s1 = i // 老的起始索引
       const s2 = i // 新的起始索引
       let map = new Map() // 存储新的节点和索引的映射关系
+      let newIndexToOldIndexMap = new Array(e2 - s2 + 1).fill(0)
       for(let i = s2; i <= e2; i++){
         const Vnode = c2[i]
         map.set(Vnode.key, i)
@@ -172,10 +174,17 @@ export const createRenderer = (options) => {
           unmounted(Vnode)
         } else {
           if(typeof Vnode === 'object' && typeof c2[newIndex] === 'object'){
+            // 之所以 i + 1 是为了区分 初始化的 0 防止与 新创的0 无法区分
+            newIndexToOldIndexMap[newIndex - s2] = i + 1
             patch(Vnode,c2[newIndex],el)
           }
         }
       }
+      console.log(newIndexToOldIndexMap)
+      const seq = getSequence(newIndexToOldIndexMap)
+      // 索引
+      let j = seq.length - 1
+      console.log(seq)
       // 调整位置 插入新的节点
       // 倒序遍历 因为 insertBefore 会把当前节点插入到锚点前面
       let tobePatched = e2 - s2 + 1
@@ -187,7 +196,12 @@ export const createRenderer = (options) => {
         if(Vnode.el === null){
           patch(null,Vnode,el,anchor)
         }else{
-          hostInsert(Vnode.el,el,anchor)
+          // 如果在最长递增子序列中 则不需要移动位置
+          if(i === seq[j]){
+            j = j - 1;
+          }else {
+            hostInsert(Vnode.el,el,anchor)
+          }
         }
       }
     }
