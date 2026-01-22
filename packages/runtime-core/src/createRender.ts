@@ -64,6 +64,10 @@ export const createRenderer = (options) => {
     patchProps(newProps, oldProps, el)
 
     // 更新儿子
+    // 靶向更新优化 -- 待完善
+
+    
+    // 全量diff
     patchChildren(n1,n2,el)
   }
   function patchProps(newProps, oldProps, el){
@@ -275,10 +279,11 @@ export const createRenderer = (options) => {
       if(container._vnode){
         hostRemove(container._vnode.el)
       }
+    } else {
+      // 将虚拟节点渲染到容器中
+      patch(container._vnode || null, vnode, container)
+      container._vnode = vnode
     }
-    // 将虚拟节点渲染到容器中
-    patch(container._vnode || null, vnode, container)
-    container._vnode = vnode
   }
   return {
     render

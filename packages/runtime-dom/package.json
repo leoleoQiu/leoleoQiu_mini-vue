@@ -6,7 +6,7 @@
   "main": "dist/runtime-dom.esm.js",
   "module": "dist/runtime-dom.esm.js",
   "buildOptions": {
-    "name": "MiniVueShared",
+    "name": "MiniVueRuntimeDOM",
     "formats": [
       "esm",
       "cjs",

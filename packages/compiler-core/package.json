@@ -1,0 +1,19 @@
+{
+  "name": "@mini-vue/compiler-dom",
+  "version": "1.0.0",
+  "description": "",
+  "type": "module",
+  "main": "dist/compiler-dom.esm.js",
+  "module": "dist/compiler-dom.esm.js",
+  "buildOptions": {
+    "name": "MiniVueCompilerDOM",
+    "formats": [
+      "esm",
+      "cjs",
+      "global"
+    ]
+  },
+  "dependencies": {
+    "@mini-vue/shared": "workspace:*"
+  }
+}
