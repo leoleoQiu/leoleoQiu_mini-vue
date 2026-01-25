@@ -173,8 +173,16 @@ function parseChidren(context){
     }
     nodes.push(node)
   }
-  
-  return nodes
+  for(let i=0;i<nodes.length;i++){
+    let node = nodes[i]
+    if(node && node.type === 'Text'){
+        if(!/[^\t\r\n\f ]/.test(node.content)){
+        nodes[i] = null
+      }
+    }
+  }
+  console.log(Boolean.toString());
+  return nodes.filter(Boolean)
 }
 function createRoot(children){
   return {
