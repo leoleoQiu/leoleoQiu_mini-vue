@@ -1,5 +1,7 @@
 // 不采用onClick 这种直接更新是因为响应式
-// 如果直接更换，上一次建立的响应式数据仍在 导致内存泄漏
+// 如果直接更换，上一次建立的内部可能响应式数据仍在 无法清除 导致内存泄漏
+
+// 这里为了防止重复操作dom监听卸载 提高性能
 const createInvoker = (nextValue) => {
   const invoker = () => invoker.value()
   invoker.value = nextValue
