@@ -40,12 +40,12 @@ function getSequence(arr){
     p[i] = res[end - 1] // 记录前驱节点
     res[end] = i
 
-    let len = res.length
-    let last = res[len - 1]
-    while(len-- > 0){
-      res[len] = last
-      last = p[last]
-    }
+  }
+  let len = res.length
+  let last = res[len - 1]
+  while(len-- > 0){
+    res[len] = last
+    last = p[last]
   }
   return res
 }
